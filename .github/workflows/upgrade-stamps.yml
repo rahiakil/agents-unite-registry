@@ -1,0 +1,42 @@
+name: Upgrade OpenTimestamps proofs
+
+on:
+  schedule:
+    # 23:30 UTC. Pulls a Bitcoin attestation into each .ots file once a calendar has anchored it.
+    - cron: "30 23 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registry-append
+  cancel-in-progress: false
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e ".[stamp]"
+
+      - name: Upgrade stamps
+        run: python -m auregistry upgrade-stamps
+
+      - name: Commit upgraded proofs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add registry/stamps
+          if git diff --cached --quiet; then
+            echo "No stamp was upgraded"
+          else
+            git commit -m "Upgrade OpenTimestamps proofs"
+            git push
+          fi

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auregistry"
+version = "0.1.0"
+description = "Append-only registry of trading patterns tested on the Agents Unite ledger"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{name = "Parag Paul"}]
+dependencies = []
+
+[project.optional-dependencies]
+stamp = ["opentimestamps-client==0.7.2"]
+
+[project.scripts]
+auregistry = "auregistry.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

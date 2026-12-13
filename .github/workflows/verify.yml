@@ -1,0 +1,32 @@
+name: Verify registry
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install -e .
+
+      - name: Fetch the base branch
+        run: git fetch origin main
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests
+
+      - name: Hash chain, stamps, and append-only check
+        run: python -m auregistry verify --against origin/main
